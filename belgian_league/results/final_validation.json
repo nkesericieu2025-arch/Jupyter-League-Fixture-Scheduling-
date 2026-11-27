@@ -1,0 +1,56 @@
+{
+  "base_schedule": "passed",
+  "whatif_checks": [
+    {
+      "scenario": "base",
+      "structural_rules": "passed",
+      "base_weight_penalty": 29.0,
+      "breaks": 18
+    },
+    {
+      "scenario": "hard_W14",
+      "structural_rules": "passed",
+      "base_weight_penalty": 32.0,
+      "breaks": 18
+    },
+    {
+      "scenario": "hard_W09_W10",
+      "structural_rules": "passed",
+      "base_weight_penalty": 30009.0,
+      "breaks": 18
+    },
+    {
+      "scenario": "clubs_level2",
+      "structural_rules": "passed",
+      "base_weight_penalty": 32.0,
+      "breaks": 18
+    },
+    {
+      "scenario": "tv_level1",
+      "structural_rules": "passed",
+      "base_weight_penalty": 29.0,
+      "breaks": 18
+    },
+    {
+      "scenario": "equal_weights",
+      "structural_rules": "passed",
+      "base_weight_penalty": 15025.0,
+      "breaks": 18
+    },
+    {
+      "scenario": "allow_three",
+      "structural_rules": "passed",
+      "base_weight_penalty": 29.0,
+      "breaks": 18
+    },
+    {
+      "scenario": "no_break_rule",
+      "structural_rules": "passed",
+      "base_weight_penalty": 29.0,
+      "breaks": 18
+    }
+  ],
+  "baseline_exhaustive_average": "passed",
+  "expanded_wishes": 60,
+  "notes": "Objective checks use fixture evaluation; optimality statuses come from the independent MILP solves."
+}

@@ -1,60 +1,158 @@
-# Key findings (all numbers come from the scripts in this folder)
+# Findings from the independent verification run
 
-## 1. Recommended schedule (run_usecase.py)
-- Optimal penalty **29**, **18 breaks** (the minimum possible; valid schedules range from 18 to 28).
-- 4 of 60 wish constraints violated, all low priority (one level 3, two level 4, one level 5):
-  - W09: Club Brugge home in round 2 (tie with Cercle; the shared stadium allows only one)
-  - W12: Gent home in round 5 (the stadium is booked)
-  - W14: FC Brussels home in round 6
-  - W16: Standard home in round 10 (round 3 and round 10 can't both be home, because of the mirror)
-- Ties: W09/W10 and W15/W16 cost the same, so the solver's choice between them is arbitrary. The committee decides those ties, not the model.
+Run date: November 15, 2026. Authoritative numeric sources: the current CSV/JSON
+files in `results/`. The supplied older outputs are retained in
+`results/original_reference/` and must not be mixed into the current narrative.
 
-## 2. Value of optimization (baseline.py)
-| Method | Penalty | Wishes violated |
-|---|---|---|
-| Manual: random placement of clubs in a valid template (average of 40,320) | ~54,500 | 15.1 |
-| Careful manual: placement that respects stadium and police rules (average of 162) | 80 | 8.3 |
-| Template model (best of all 40,320 placements) | 29 | 4 |
-| Integrated model | 29 | 4 |
+## 1. Recommended calendar
 
-- Only 7.1% of placements respect the physical rules, and only 0.40% also respect the police rules. Finding a valid placement by hand is the hard part.
-- Compared with careful manual work, optimization cuts the penalty by 64% and halves the number of violated wishes.
-- Difference from the paper: there, the template model was much worse than the two-phase method. With 8 teams, the best template placement already reaches the optimum.
+The independent matrix MILP proves an optimal penalty of **29** and
+**18 breaks**. Both objective stages terminated optimally; the primary
+MIP gap is zero. A separate no-wish solve proves the global minimum of 18 breaks
+under the structural rules (`minimum_breaks.json`).
 
-## 3. What drives the schedule (influence.py)
-- **Scarce resource: home/away patterns.** Only 16 first-half patterns satisfy the hard rules, and the 8 clubs need 8 different ones. Club Brugge and Cercle get exactly opposite patterns, and so do Anderlecht and FC Brussels. The shared stadium and the Brussels police capacity are used in 14 of 14 rounds.
-- **Binding wishes** (influence = how much the other wishes improve when this rule is dropped): W01 shared stadium (20), W10 Cercle round 2 (20), W02 Gent stadium booked (4), W15 Standard round 3 (4), W13 Anderlecht round 6 (1). All other rules cost nothing extra.
-- **Price of granting a violated wish:** W14 FC Brussels +3, W09 and W16 +0 (a tie swaps which club loses), W12 Gent +14,996 (it would break a physical impossibility).
-- **Hard rules:** the mirrored second half is the only hard rule with a cost. Dropping it lowers the penalty from 29 to 25 (Standard gets both festival weekends) and the breaks from 18 to 12. So the league's choice of a mirrored season costs 4 penalty points and 6 breaks. Relaxing "max two in a row" or "no break at start/end" gains nothing.
-- Correction to an earlier explanation: FC Brussels' round-6 wish is not blocked by the police rule alone. Even without that rule, granting both Brussels clubs a home game in round 6 costs Genk its final home game. The real constraint is the pattern structure.
+The saved schedule has 56 matches and passes independent checks of every
+structural constraint. Four of 60 expanded wish constraints are violated:
 
-## 4. What-if analysis (whatif.py)
-| Scenario | Penalty (base weights) | What it means |
-|---|---|---|
-| Base | 29 | |
-| FC Brussels round 6 made hard | 32 | Granting it costs 3; Anderlecht and Standard pay |
-| Both Bruges clubs home in round 2 | 30,009 | Physically impossible, twice (round 2 and its mirror, round 8) |
-| All club wishes raised to level 2 | 32 | The losing club changes (Anderlecht instead of FC Brussels) |
-| Broadcaster rule raised to level 1 | 29 | The TV rule costs nothing when solved jointly |
-| All wishes weighted equally | 15,025 | The model sacrifices Gent's booked stadium: priority levels are essential |
-| Allow 3 in a row / drop start-end break rule | 29 | These structural rules cost nothing here |
-
-## 5. Comparison with the paper's two-phase method (two_phase_seeds.py, conflict_test.py)
-- Use case: the two-phase method ends at 69 instead of 29 in **10 of 50 runs (20%)**. Phase 1 picks patterns blind to the broadcaster rule, and it has many equally good options. Without the broadcaster rule, it always reaches 29.
-- Random wishes: the two-phase method is worse in only 4 of 25 instances. It is safe for scattered wishes and risky for season-wide match rules.
-
-## 6. Why the paper used phases (scaling.py, 2 random instances per size)
-| Teams | Binary variables | Integrated (s) | Two-phase (s) |
+| Wish | Request | Priority | Penalty |
 |---|---|---|---|
-| 6–12 | 414–3,420 | ≤ 1.1 | ≤ 0.9 |
-| 14 | 5,446 | 2.8 | 2.5 |
-| 16 | 8,144 | 0.8 | 7.3 |
-| 18 (real league) | 11,610 | **54** | **1.5** |
+| W09 | Club Brugge wants a home game in round 2 (club anniversary) | 3 | 20 |
+| W12 | Gent wants a home game in round 5 | 4 | 4 |
+| W14 | FC Brussels wants a home game in round 6 | 5 | 1 |
+| W15 | Standard wants a home game on the first Liege festival weekend (round 3) | 4 | 4 |
 
-At the real size, the integrated model becomes much slower, even with a modern solver on simpler wishes than the real ones. That explains the paper's decomposition. With only 2 instances per size, treat this as an indication.
+No physical or police wish is violated. Equal-cost Bruges requests and Standard's
+mirrored festival requests admit ties; choosing which tied wish loses is not a
+unique managerial recommendation.
 
-## Caveats to state on the poster
-- When several schedules are equally good, the solver picks one arbitrarily, so small numbers (ties, the careful-manual average, the two-phase failure rate) can differ slightly between computers. The numbers here come from the run on Noa's Mac (Nov 12).
-- All wishes are invented but realistic; the clubs are real (2006–07 Belgian First Division).
-- Our two-phase method simplifies the paper's phase 1.
-- Ties between equal-priority wishes are broken arbitrarily by the solver.
+## 2. Value of optimization
+
+The benchmark evaluates all 40,320 club assignments to one valid, minimum-break
+template. The delivered template is frozen in `data/baseline_template.csv`.
+This measures the value of optimized assignment, not actual human performance.
+
+| Method | Penalty | Mean / actual violated wishes |
+|---|---|---|
+| Random assignment to one valid template (mean) | 54473.21 | 15.13 |
+| Assignments satisfying L1/L2 wishes (mean) | 78.85 | 8.23 |
+| Best assignment to the same template | 29.00 | 4.00 |
+| Integrated optimum | 29.00 | 4.00 |
+
+2880 placements satisfy the physical wishes; 168
+satisfy both physical and police wishes (0.42%).
+The filtered mean penalty is 78.85119; the integrated model reduces it by
+63.22%. The best assignment to this tested template already reaches 29.
+Different templates can change the filtered average. A fixed template and fixed
+data have a fixed exhaustive average; solver ties alone do not alter that average.
+
+## 3. Why the decisions change
+
+Only 16 first-half home/away patterns satisfy the mirrored sequence rules. The
+eight clubs need distinct patterns: two clubs with identical patterns could not
+meet. In the base optimum, the Bruges pair and the Brussels pair use opposite
+patterns, occupying their modeled shared resource in all 14 rounds.
+
+- Granting FC Brussels' round-6 home wish costs 3 penalty points (29 -> 32).
+  Its level-5 penalty is removed, but Anderlecht's level-4 wish is sacrificed.
+  Standard may switch between equal-cost festival requests.
+- Granting a tied Bruges or Standard request costs zero and swaps the losing wish.
+- Granting Gent a home match during the invented concert booking costs 14,996
+  extra points. A true physical impossibility should be hard in operational use.
+- Relaxing mirroring, while retaining one meeting per half and one home match
+  against every opponent, reduces penalty 29 -> 25 and breaks 18 -> 12.
+- Allowing three consecutive home/away matches (but forbidding four), or removing
+  the opening/closing break rule, does not improve the base objective.
+
+Influence means a discrete reoptimization effect on the other wishes; it is not
+an LP shadow price. Full data: `influence_rules.csv`, `influence_hard_rules.csv`.
+
+## 4. What-if analysis
+
+| Scenario | Objective with scenario weights | Rescored with base weights | Breaks |
+|---|---|---|---|
+| base | 29 | 29 | 18 |
+| hard_W14 | 32 | 32 | 18 |
+| hard_W09_W10 | 30009 | 30009 | 18 |
+| clubs_level2 | 2000 | 32 | 18 |
+| tv_level1 | 29 | 29 | 18 |
+| equal_weights | 4 | 15025 | 18 |
+| allow_three | 29 | 29 | 18 |
+| no_break_rule | 29 | 29 | 18 |
+
+**Mirroring correction.** Round 2 mirrors round 9, but the forced Bruges scenario
+violates the stadium wish in rounds 2 and 8. Both clubs home in round 2 implies
+both away in round 1 (no opening break), which implies both home in round 8
+(mirroring round 1). The second conflict is not round 2's mirror.
+
+**Weight interpretation.** Equal weights minimize four violated constraints,
+but permit the invented stadium booking to be violated; the base-weight rescore
+is 15,025. Raising club wishes to level 2 yields a changed-weight objective of
+2,000; its base-weight rescore is 32. These are different quantities.
+
+## 5. Simplified two-phase comparison
+
+The independent seed sweep scores worse than 29 in **11/50 runs
+(22%)**. The provided earlier Pyomo/HiGHS run reported 10/50;
+backend/version/tie choices differ. This is sensitivity on one designed instance,
+not an estimated population failure rate. Without W07's broadcaster wishes,
+all 50 tested phase-1 seeds reach 29 (`two_phase_no_tv.csv`).
+
+The independently regenerated random-instance experiment is worse in **4/25**
+instances. Stale supplied random files contained other clubs (such as USG);
+they were regenerated using the actual eight-team list and recorded seeds before
+testing. Original files are preserved under `results/original_reference/random_inputs/`.
+No claim of general safety or risk follows from this small designed sample.
+
+## 6. Scaling
+
+The scaling experiment uses two synthetic instances per even league size,
+60 seconds per primary solve, the same wish-generation logic as `scaling.py`,
+and no secondary break minimization. Include termination status and remaining gap;
+never call a time-limited incumbent an optimum.
+
+| Clubs | Integrated optimal runs | Two-phase completed optimal runs | Mean integrated seconds | Mean two-phase seconds |
+|---|---|---|---|---|
+| 6 | 2/2 | 2/2 | 0.02 | 0.03 |
+| 8 | 2/2 | 2/2 | 0.05 | 0.04 |
+| 10 | 2/2 | 2/2 | 1.05 | 0.52 |
+| 12 | 2/2 | 2/2 | 2.14 | 1.85 |
+| 14 | 2/2 | 2/2 | 4.74 | 5.25 |
+| 16 | 2/2 | 2/2 | 11.14 | 15.87 |
+| 18 | 2/2 | 1/2 | 34.14 | 57.85 |
+
+Timings are specific to the independent SciPy/HiGHS runtime. Two instances per
+size indicate sensitivity but do not establish an asymptotic speed ranking.
+Incomplete two-phase runs are not evidence of a speed advantage. This rerun can
+rank the methods differently from the supplied Mac results; the simplified first
+phase retains fixture constraints and does not reproduce the paper's fast pattern model.
+
+## 7. Comparison with the original article
+
+The original Table 3 reports manual penalty above 75,000 for 2005-06, template
+11,698 and two-phase 1,528 for 2006-07, and two-phase 2,144 for 2007-08.
+Those seasons and wish sets differ, so their numbers are not comparable in scale
+with our 29. Our small fixed-template benchmark already reaches the integrated
+optimum; this differs from the paper's large improvement beyond its template.
+
+The important feature retained is the trade-off between stakeholder wishes with
+five penalty levels, under mirrored competition and break rules. We simplify
+18 clubs to 8, invent the wish data, omit carry-over and additional top-team
+fairness constraints, and retain fixture feasibility in phase 1 rather than
+reproducing the paper's pattern-construction and tabu-search implementation.
+
+Full-scale use requires validated operational data, the omitted sporting and
+cross-division constraints, stakeholder-approved priorities, and broader runtime
+and solution-quality testing. Impossible events should be hard prohibitions.
+
+## 8. Conclusion and provenance
+
+The eight-club example satisfies every physical and police wish and achieves
+29 penalty points and the minimum 18 breaks. Its main managerial contribution
+is pricing requests and explaining calendar-wide pattern conflicts. The numerical
+findings describe synthetic requests, not actual Belgian operational performance.
+
+The course implementation is in Pyomo. Pyomo/highspy could not be installed in
+the verification environment; its source and syntax were checked, while a separate
+matrix implementation independently solved the same mathematics and experiments.
+Tests include fixture validation, corrupted inputs, time-limit handling and random
+generator reproducibility. See README.md and verification_environment.json.

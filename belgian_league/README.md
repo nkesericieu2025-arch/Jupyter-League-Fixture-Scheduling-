@@ -1,74 +1,145 @@
-# Belgian Soccer League – simplified scheduling model
+# Scheduling the Belgian Soccer League
 
-8 teams, 14 rounds, mirrored double round-robin, solved with Pyomo + HiGHS.
-Based on Goossens & Spieksma (2009), *Interfaces* 39(2).
+**Optimization I project - Pablo Garma, Adam Bajer and Noa Keseric**
 
-## Setup
+An eight-team mirrored double round-robin with 14 rounds, five types of invented
+stakeholder wishes, weighted penalties, and a second objective minimizing breaks.
+Based on Goossens and Spieksma (2009), *Interfaces* 39(2), 109-118.
+
+## Submission contents
+
+- `documents/Belgian_League_Poster.pdf`: A1 landscape poster.
+- `documents/Mathematical_Formulation.pdf`: all sets, variables, equations and explanations.
+- `documents/Results_and_Insights.pdf`: complete calendar, results, what-if analysis,
+  comparison with the article, assumptions and conclusion.
+- `model.py`: required Pyomo implementation and simplified two-phase variant.
+- `data/`: teams, priority weights and wish CSVs; all wishes are invented.
+  Stale supplied random files referred to other clubs; these were regenerated
+  from the eight actual team codes and their recorded seeds.
+- `results/`: independent rerun results used in the PDFs and FINDINGS.md.
+- `results/original_reference/`: original supplied results, retained for provenance;
+  **do not mix their numbers with the current rerun**.
+- `verify_independent.py`: separate SciPy/HiGHS matrix MILP and fixture validator.
+- `reproduce_independent.py`: all independent experiments.
+- `test_verification.py`: regression tests.
+- `create_documents.py` and `document_sources/`: editable document/figure generators.
+
+The supplied original results reported the same optimum (29 points, 18 breaks).
+Different optimal templates and solver tie choices can change a benchmark average
+or the identities of unmet equal-priority wishes. The delivered benchmark is frozen
+in `data/baseline_template.csv`, so its exhaustive average is reproducible. The independent rerun in
+`results/` is the source for every number in the delivered documents.
+
+## Requirements and setup
+
+Use **Python 3.12 or newer**. Some original scripts use Python 3.12 f-string syntax.
+Open a terminal **inside this folder**.
+
 ```bash
-conda activate <your-env>
-pip install pyomo highspy
+python -m venv .venv
 ```
 
-## Files
-| File | What it does |
-|---|---|
-| `data/teams.csv` | 8 clubs; `top = 1` marks the top teams used by wish type E |
-| `data/priority_weights.csv` | Penalty per priority level (15000 / 500 / 20 / 4 / 1); change here for what-if analysis |
-| `data/wishes_usecase.csv` | The designed use case: 21 wish rules (60 constraints once `round = all` is expanded) |
-| `data/random/` | Random wish files written by the generator and the conflict test |
-| `model.py` | Data loading, the MIP (constraints 5–13 of our formulation + type E), lexicographic break minimization, two-phase method, report helpers |
-| `run_usecase.py` | Solves the use case with both methods and writes `results/` |
-| `generate_random_wishes.py` | Writes one random wish file |
-| `two_phase_seeds.py` | Re-runs the two-phase method with 50 solver seeds (phase 1 has many equally good patterns) |
-| `baseline.py` | Manual baseline: places the clubs into a valid template in all 40,320 ways and compares with the optimum |
-| `whatif.py` | What-if scenarios: hard wishes, changed priorities, relaxed rules |
-| `influence.py` | Which wishes and hard rules drive the schedule, price of each violated wish, scarce resources (home/away patterns, shared stadium) |
-| `scaling.py` | Solve times for 6-18 teams, integrated vs two-phase |
-| `conflict_test.py` | Stress test: use case + n random wishes, many seeds, integrated vs two-phase |
+Activate the environment (`.venv\Scripts\activate` on Windows,
+`source .venv/bin/activate` on macOS/Linux), then:
 
-## Run
+```bash
+python -m pip install -r requirements.txt
+```
+
+If you only need the independent verifier, `python -m pip install scipy==1.17.0`
+is sufficient. The primary Pyomo code requires `pyomo` and `highspy`.
+
+## Run the course implementation (Pyomo + HiGHS)
+
 ```bash
 python run_usecase.py
 python baseline.py
 python whatif.py
-python two_phase_seeds.py
 python influence.py
-python scaling.py --sizes 6 8 10 12 14 16 18 --seeds 2 --time-limit 300
-python generate_random_wishes.py --n 60 --seed 1 --conflict-share 0.4
+python two_phase_seeds.py --runs 50
 python conflict_test.py --sizes 20 40 60 80 120 --seeds 5
-python conflict_test.py --sizes 40 80 --seeds 10 --match-share 0.7 --out results/conflict_test_match70.csv
+python scaling.py --sizes 6 8 10 12 14 16 18 --seeds 2 --time-limit 60
 ```
 
-## Wish CSV format
-`id, type, level, team_i, team_j, round, stakeholder, description[, conflict_group]`
+These scripts overwrite relevant `results/` files. Run the complete set before
+updating documents to avoid mixing outputs from different implementations.
+The base solve must report `optimal / breaks: optimal` before claiming both
+objectives are optimal. Time-limited feasible solutions are not proven optima.
 
-`round` is a number from 1 to 14, or `all` (one constraint per round).
+## Reproduce the independent verification used for this submission
 
-| Type | Meaning | Constraint |
+Pyomo and highspy could not be installed in the verification environment. The
+mathematics and analyses were therefore solved independently using SciPy 1.17.0's
+bundled HiGHS backend. This **does not constitute an execution test of Pyomo**.
+The Pyomo model was inspected against the equations, and its Python syntax checked.
+
+```bash
+python reproduce_independent.py --part all
+python -m unittest -v test_verification.py
+python audit_results.py
+```
+
+The individual parts are `core`, `seeds`, `stress` and `scaling`. Scaling uses
+60 seconds per primary solve; the other experiments require proven optimality.
+Timings and seed outcomes depend on backend/version/hardware and are not directly
+comparable with the supplied Mac results. Seed experiments measure sensitivity on
+this one instance, not a population failure probability. The tested environment
+is recorded in `results/verification_environment.json`.
+
+To rebuild PDFs and figures after the experiments:
+
+```bash
+python -m pip install -r requirements-docs.txt
+python create_documents.py
+python build_findings.py
+```
+
+## Data and wish format
+
+`data/teams.csv` defines codes, club names, cities and top-team membership.
+`data/priority_weights.csv` defines penalties 15000, 500, 20, 4, 1.
+`data/wishes_usecase.csv` has 21 rules; expanding `round=all` gives 60 constraints.
+
+| Type | Meaning | Violation constraint |
 |---|---|---|
-| A | team i plays at home in round r | h[i,r] ≥ 1 − v |
-| B | team i plays away in round r | h[i,r] ≤ v |
-| C | teams i and j do not both host in round r | h[i,r] + h[j,r] ≤ 1 + v |
-| D | teams i and j do not meet in round r | x[i,j,r] + x[j,i,r] ≤ v |
-| E | at most one top-vs-top match in round r | Σ top matches in r ≤ 1 + v, v integer ≥ 0 |
+| A | Team i requests home in round r | h[i,r] >= 1-v |
+| B | Team i requests away in round r | h[i,r] <= v |
+| C | Two teams should not both host | h[i,r]+h[j,r] <= 1+v |
+| D | Two teams should not meet | x[i,j,r]+x[j,i,r] <= v |
+| E | At most one top-team fixture | top fixtures in round r <= 1+v |
 
-To add a wish, add a row. No code changes are needed.
+All requests, including stadium/police restrictions, are soft in this teaching
+model. To prohibit a violation absolutely, fix its violation variable to zero.
+Requests must not be presented as documented historical facts. The eight clubs
+are from the 2006-07 Belgian First Division; the selected top-team set is an
+explicit modelling assumption.
 
-## Random wishes and conflict groups
-`generate_random_wishes.py` mixes independent random wishes (levels 2–5, types A–E) with
-deliberate conflict groups that cannot all be satisfied:
+## Interpretation safeguards
 
-- **contradiction**: a club wants home in r, but the city says away in r
-- **three_in_row**: home wanted in r, r+1, r+2, which breaks the two-in-a-row limit
-- **mirror**: home wanted in r and r+7, but the second half flips home/away
-- **neighbours**: two clubs want home in r, and the police say not both
+- Penalties under changed weights are also rescored under base weights; these
+  are separate columns and must not be confused.
+- The baseline is an exhaustive club assignment to **one** generated valid
+  template, not observed manual scheduling performance.
+- Round 2 mirrors round 9. Forcing both Bruges clubs home in round 2 can create
+  another stadium conflict in a different round; that second conflict is not
+  caused by both being home in the mirrored round.
+- Removing a wish measures its opportunity cost, not a linear-programming
+  shadow price. Do not call every costly wish a formally binding constraint.
+- Two-phase phase 1 retains fixture feasibility and is simpler than the paper's
+  pattern construction and tabu-search procedure.
+- Eighteen-team synthetic timing tests use only two instances per size. Report
+  statuses/gaps and avoid general speed or safety claims.
 
-`--conflict-share` sets roughly what fraction of the wishes belong to conflict groups.
-`--match-share` sets the fraction of independent wishes of type D/E. These are the match-level wishes the two-phase method cannot see in phase 1.
+## Verification and assistance disclosure
 
-Level 1 is not used for random wishes. It is reserved for real physical facts in the use case.
+The independent verifier checks every scheduled fixture, the hard rules, actual
+wish violations and objective values. Tests also cover a corrupted mirror,
+missing fixtures, impossible identical patterns and skipping secondary
+optimization after a primary time limit. AI assistance was used to review and
+revise code, independently verify results, and draft the documents; the group
+should review the final content and follow its course disclosure requirements.
 
-## Modelling notes
-- **Lexicographic objective.** Stage 1 minimizes the penalty. Stage 2 fixes that penalty and minimizes breaks.
-- **Two-phase method (simplified).** Phase 1 chooses home/away patterns using only wishes of types A–C. Phase 2 fixes those patterns and chooses the matches using all wishes. The paper's phase 1 is more elaborate.
-- **Data.** All wish data are invented, realistic examples. The clubs are real, but their requests are not.
+## Reference
+
+Goossens, D., and Spieksma, F. (2009). Scheduling the Belgian Soccer League.
+*Interfaces*, 39(2), 109-118. https://doi.org/10.1287/inte.1080.0402.

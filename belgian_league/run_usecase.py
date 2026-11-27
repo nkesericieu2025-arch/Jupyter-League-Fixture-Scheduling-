@@ -26,6 +26,8 @@ if __name__ == "__main__":
 
     m = build_model(data)
     res = solve(m, TIME_LIMIT)
+    if res["penalty"] is None:
+        raise RuntimeError("No integrated solution: " + res["status"])
     viol = violated_wishes(m, data)
     summarize("Integrated model", res, viol)
     print("\nHome/away patterns:")
@@ -33,6 +35,8 @@ if __name__ == "__main__":
         print(f"  {team:<22} {pat[:7]} | {pat[7:]}")
 
     m2, res2 = solve_two_phase(data, TIME_LIMIT)
+    if m2 is None or res2.get("penalty") is None:
+        raise RuntimeError("No two-phase solution: " + res2["status"])
     viol2 = violated_wishes(m2, data)
     summarize("Two-phase method", res2, viol2)
 

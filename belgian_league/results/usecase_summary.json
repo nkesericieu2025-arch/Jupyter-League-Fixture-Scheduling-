@@ -1,23 +1,31 @@
 {
   "integrated": {
     "status": "optimal / breaks: optimal",
+    "primary_optimal": true,
+    "breaks_optimal": true,
     "penalty": 29,
     "breaks": 18,
-    "seconds": 0.2
+    "seconds": 1.119,
+    "backend": "SciPy/HiGHS",
+    "primary_gap": 0.0
   },
   "two_phase": {
     "status": "optimal",
+    "primary_optimal": true,
+    "breaks_optimal": null,
     "penalty": 29,
     "breaks": 18,
-    "seconds": 0.2
+    "seconds": 0.78,
+    "backend": "SciPy/HiGHS",
+    "primary_gap": 0.0
   },
   "patterns_integrated": {
-    "Club Brugge": "HAHAAHAAHAHHAH",
-    "Cercle Brugge": "AHAHHAHHAHAAHA",
+    "Club Brugge": "HAAHAHAAHHAHAH",
+    "Cercle Brugge": "AHHAHAHHAAHAHA",
     "RSC Anderlecht": "AHAHAHAHAHAHAH",
     "FC Brussels": "HAHAHAHAHAHAHA",
-    "Standard Liege": "AHHAHAHHAAHAHA",
-    "KRC Genk": "HAAHAHAAHHAHAH",
+    "Standard Liege": "AHAAHAHHAHHAHA",
+    "KRC Genk": "HAHHAHAAHAAHAH",
     "KAA Gent": "AHAHAAHHAHAHHA",
     "Sint-Truiden STVV": "HAHAHHAAHAHAAH"
   }

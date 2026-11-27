@@ -164,8 +164,8 @@ def build_model(data, wishes=None, weights=None, fix_h=None):
 def _solve(m, time_limit, seed=None):
     solver = pyo.SolverFactory("appsi_highs")
     solver.config.time_limit = time_limit
-    if seed is not None:  # different seeds can pick different, equally good solutions
-        solver.highs_options = {"random_seed": seed}
+    solver.highs_options = {"random_seed": 0 if seed is None else seed,
+                            "threads": 1, "mip_rel_gap": 0.0}
     res = solver.solve(m, load_solutions=False)
     status = str(res.solver.termination_condition)
     try:
@@ -181,10 +181,12 @@ def solve(m, time_limit=60, min_breaks=True, seed=None):
     t0 = time.time()
     s1, ok = _solve(m, time_limit, seed)
     if not ok:
-        return {"status": s1, "penalty": None, "breaks": None, "seconds": round(time.time() - t0, 1)}
+        return {"status": s1, "penalty": None, "breaks": None,
+                "primary_optimal": False, "breaks_optimal": None,
+                "seconds": round(time.time() - t0, 3)}
     best = round(pyo.value(m.penalty))
     s2 = None
-    if min_breaks:
+    if min_breaks and s1 == "optimal":
         m.obj.deactivate()
         m.fix_penalty = pyo.Constraint(expr=m.penalty <= best + 1e-6)
         m.obj_breaks = pyo.Objective(expr=m.breaks, sense=pyo.minimize)
@@ -193,7 +195,9 @@ def solve(m, time_limit=60, min_breaks=True, seed=None):
         "status": s1 if s2 is None else f"{s1} / breaks: {s2}",
         "penalty": round(pyo.value(m.penalty)),
         "breaks": round(pyo.value(m.breaks)),
-        "seconds": round(time.time() - t0, 1),
+        "primary_optimal": s1 == "optimal",
+        "breaks_optimal": s2 == "optimal" if min_breaks else None,
+        "seconds": round(time.time() - t0, 3),
     }
 
 
@@ -204,12 +208,16 @@ def solve_two_phase(data, time_limit=60, min_breaks=True, weights=None, seed=Non
     h_wishes = [w for w in data["wishes"] if w["type"] in H_ONLY_TYPES]
     m1 = build_model(data, wishes=h_wishes, weights=weights)
     r1 = solve(m1, time_limit, min_breaks, seed)
-    if r1["penalty"] is None:
-        return None, {"status": "phase 1 failed: " + r1["status"]}
+    if r1["penalty"] is None or not r1.get("primary_optimal", False):
+        return None, {"status": "phase 1 did not prove optimality: " + r1["status"],
+                      "penalty": None, "breaks": None, "primary_optimal": False,
+                      "breaks_optimal": None, "seconds": round(time.time() - t0, 3)}
     fix = {(i, r): round(pyo.value(m1.h[i, r])) for i in data["teams"] for r in range(1, m1._nr + 1)}
     m2 = build_model(data, weights=weights, fix_h=fix)
-    r2 = solve(m2, time_limit, min_breaks=False)  # breaks are already fixed by the patterns
-    r2["seconds"] = round(time.time() - t0, 1)
+    r2 = solve(m2, time_limit, min_breaks=False, seed=seed)  # breaks are already fixed by the patterns
+    r2["seconds"] = round(time.time() - t0, 3)
+    r2["phase1_status"] = r1["status"]
+    r2["phase1_breaks_optimal"] = r1.get("breaks_optimal")
     return m2, r2
 
 

@@ -13,6 +13,8 @@ Output: results/baseline_summary.csv, results/baseline_all_placements.csv
 import itertools
 import statistics as st
 from collections import Counter
+from pathlib import Path
+import csv
 
 import pyomo.environ as pyo
 
@@ -23,6 +25,15 @@ SLOTS = [f"S{k}" for k in range(1, 9)]
 
 def make_template(data):
     """A valid schedule for anonymous slots: hard rules only, minimum breaks."""
+    frozen = Path("data/baseline_template.csv")
+    if frozen.exists():
+        with frozen.open(newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        name_to_slot = {data["names"][team]: slot for team, slot in zip(data["teams"], SLOTS)}
+        matches = [(name_to_slot[r["home"]], name_to_slot[r["away"]], int(r["round"])) for r in rows]
+        home = {(i, r): any(a == i and k == r for a, b, k in matches) for i in SLOTS for r in range(1, 15)}
+        breaks = sum(home[i, r] == home[i, r+1] for i in SLOTS for r in range(1, 14))
+        return matches, breaks
     anon = {**data, "teams": SLOTS, "names": {s: s for s in SLOTS}, "top": [], "wishes": []}
     m = build_model(anon)
     solve(m, 120, min_breaks=True)

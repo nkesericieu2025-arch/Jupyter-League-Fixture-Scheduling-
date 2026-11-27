@@ -91,6 +91,8 @@ def set_match_share(share):
 
 def generate(teams, n, seed, conflict_share=0.4, match_share=None):
     """Return about n wish rows; roughly conflict_share of them belong to conflict groups."""
+    global TYPE_MIX
+    TYPE_MIX = {"A": 0.35, "B": 0.25, "C": 0.15, "D": 0.15, "E": 0.10}
     if match_share is not None:
         set_match_share(match_share)
     rng = random.Random(seed)

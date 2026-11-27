@@ -1,0 +1,10 @@
+{
+  "status": "optimal / breaks: optimal",
+  "primary_optimal": true,
+  "breaks_optimal": true,
+  "penalty": 0,
+  "breaks": 18,
+  "seconds": 30.131,
+  "backend": "SciPy/HiGHS",
+  "primary_gap": 0.0
+}

@@ -1,0 +1,9 @@
+{
+  "total": 40320,
+  "physical": 2880,
+  "physical_police": 168,
+  "careful_mean": 78.85119047619048,
+  "backend": "SciPy/HiGHS",
+  "template": "baseline_template.csv",
+  "interpretation": "Illustrative assignment baselines, not observed human performance."
+}

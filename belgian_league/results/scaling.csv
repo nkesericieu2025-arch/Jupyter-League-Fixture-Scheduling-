@@ -1,0 +1,15 @@
+teams,rounds,seed,binary_vars,wish_constraints,integrated_status,integrated_penalty,integrated_gap,integrated_seconds,two_phase_status,two_phase_penalty,two_phase_seconds
+6,10,1,414,60,optimal,76,0.0,0.03,optimal,76,0.047
+6,10,2,414,60,optimal,69,0.0,0.014,optimal,69,0.013
+8,14,1,1000,82,optimal,36,0.0,0.054,optimal,36,0.055
+8,14,2,1000,82,optimal,1015,0.0,0.05,optimal,1015,0.032
+10,18,1,1970,104,optimal,509,0.0,0.938,optimal,509,0.27
+10,18,2,1970,104,optimal,20,0.0,1.158,optimal,20,0.766
+12,22,1,3420,126,optimal,16,0.0,2.075,optimal,16,1.632
+12,22,2,3420,126,optimal,505,0.0,2.201,optimal,505,2.06
+14,26,1,5446,148,optimal,19,0.0,5.373,optimal,19,6.085
+14,26,2,5446,148,optimal,31,0.0,4.114,optimal,31,4.425
+16,30,1,8144,170,optimal,23,0.0,9.941,optimal,23,17.387
+16,30,2,8144,170,optimal,516,0.0,12.33,optimal,516,14.358
+18,34,1,11610,192,optimal,30,0.0,23.731,phase_1_not_optimal,,60.068
+18,34,2,11610,192,optimal,24,0.0,44.558,optimal,24,55.64

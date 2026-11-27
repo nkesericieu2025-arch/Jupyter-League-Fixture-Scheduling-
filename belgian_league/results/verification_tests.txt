@@ -1,0 +1,14 @@
+test_complete_schedule_satisfies_structural_rules (test_verification.VerificationTests.test_complete_schedule_satisfies_structural_rules) ... ok
+test_fixture_evaluation_matches_reported_objectives (test_verification.VerificationTests.test_fixture_evaluation_matches_reported_objectives) ... ok
+test_missing_fixture_is_rejected (test_verification.VerificationTests.test_missing_fixture_is_rejected) ... ok
+test_primary_timeout_does_not_start_break_optimization (test_verification.VerificationTests.test_primary_timeout_does_not_start_break_optimization) ... ok
+test_random_generator_is_independent_of_previous_match_mix (test_verification.VerificationTests.test_random_generator_is_independent_of_previous_match_mix) ... ok
+test_random_inputs_only_reference_selected_clubs (test_verification.VerificationTests.test_random_inputs_only_reference_selected_clubs) ... ok
+test_same_venue_pattern_cannot_allow_pair_to_meet (test_verification.VerificationTests.test_same_venue_pattern_cannot_allow_pair_to_meet) ... ok
+test_stage_one_optimum_is_proved (test_verification.VerificationTests.test_stage_one_optimum_is_proved) ... ok
+test_two_round_shift_is_not_mirroring (test_verification.VerificationTests.test_two_round_shift_is_not_mirroring) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.879s
+
+OK

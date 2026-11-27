@@ -7,7 +7,7 @@ R005,E,4,,,2,Broadcaster,at most one top match in round 2,
 R006,E,3,,,13,Broadcaster,at most one top match in round 13,
 R007,E,4,,,7,Broadcaster,at most one top match in round 7,
 R008,E,5,,,13,Broadcaster,at most one top match in round 13,
-R009,D,3,GNK,USG,11,Police,GNK and USG should not meet in round 11,
+R009,D,3,GNK,FCB,11,Police,GNK and FCB should not meet in round 11,
 R010,E,4,,,11,Broadcaster,at most one top match in round 11,
 R011,A,3,STA,,10,Club,STA wants home in round 10,G02-neighbours
 R012,A,4,AND,,10,Club,AND wants home in round 10,G02-neighbours
@@ -21,16 +21,16 @@ R019,A,2,CER,,11,Club,CER wants home in round 11,G04-neighbours
 R020,C,4,STA,CER,11,Police,STA and CER should not both host in round 11,G04-neighbours
 R021,D,5,CER,STA,4,Police,CER and STA should not meet in round 4,
 R022,E,4,,,14,Broadcaster,at most one top match in round 14,
-R023,A,5,ANT,,12,Club,ANT wants home in round 12,G05-neighbours
+R023,A,5,STV,,12,Club,STV wants home in round 12,G05-neighbours
 R024,A,5,AND,,12,Club,AND wants home in round 12,G05-neighbours
-R025,C,3,ANT,AND,12,Police,ANT and AND should not both host in round 12,G05-neighbours
-R026,D,5,CLU,ANT,3,Police,CLU and ANT should not meet in round 3,
-R027,C,5,STA,ANT,4,Police,STA and ANT should not both host in round 4,
+R025,C,3,STV,AND,12,Police,STV and AND should not both host in round 12,G05-neighbours
+R026,D,5,CLU,STV,3,Police,CLU and STV should not meet in round 3,
+R027,C,5,STA,STV,4,Police,STA and STV should not both host in round 4,
 R028,E,3,,,7,Broadcaster,at most one top match in round 7,
 R029,D,5,AND,GNK,8,Police,AND and GNK should not meet in round 8,
-R030,A,5,ANT,,3,Club,ANT wants home in round 3,G06-mirror
-R031,A,5,ANT,,10,Club,ANT wants home in round 10,G06-mirror
-R032,D,4,GNT,USG,6,Police,GNT and USG should not meet in round 6,
+R030,A,5,STV,,3,Club,STV wants home in round 3,G06-mirror
+R031,A,5,STV,,10,Club,STV wants home in round 10,G06-mirror
+R032,D,4,GNT,FCB,6,Police,GNT and FCB should not meet in round 6,
 R033,B,5,CLU,,9,Club,CLU wants to play away in round 9,
 R034,A,2,CER,,13,Club,CER wants to play at home in round 13,
 R035,D,5,CLU,CER,14,Police,CLU and CER should not meet in round 14,
@@ -38,4 +38,4 @@ R036,A,5,CLU,,7,Club,CLU wants home in round 7,G07-mirror
 R037,A,5,CLU,,14,Club,CLU wants home in round 14,G07-mirror
 R038,D,3,AND,GNK,6,Police,AND and GNK should not meet in round 6,
 R039,D,3,CER,GNK,11,Police,CER and GNK should not meet in round 11,
-R040,A,4,ANT,,2,Club,ANT wants home in round 2,G08-neighbours
+R040,A,4,STV,,2,Club,STV wants home in round 2,G08-neighbours

@@ -48,6 +48,12 @@ def relax_mirror(m):
 def allow_three(m):
     m.max_two_lo.deactivate()
     m.max_two_hi.deactivate()
+    m.max_three = pyo.ConstraintList()
+    for i in m.T:
+        for r in range(1, m._nr - 2):
+            total = sum(m.h[i, r + k] for k in range(4))
+            m.max_three.add(total >= 1)
+            m.max_three.add(total <= 3)
 
 
 def no_edge_breaks(m):
