@@ -21,7 +21,7 @@ from reportlab.lib.utils import ImageReader
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[1]
 DOC=ROOT/'documents';FIG=ROOT/'figures';DOC.mkdir(exist_ok=True);FIG.mkdir(exist_ok=True)
 NAVY='#143149';TEAL='#087F8C';GOLD='#D69C36';GRAY='#53616B';LIGHT='#EDF3F6'
 def csvread(name):

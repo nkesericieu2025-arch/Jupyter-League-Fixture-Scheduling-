@@ -1,7 +1,7 @@
 """Write the narrative findings from the current, independently rerun result files."""
 import csv,json,statistics
 from pathlib import Path
-P=Path(__file__).resolve().parent;R=P/'results'
+P=Path(__file__).resolve().parents[1];R=P/'results'
 def read(n):
  with (R/n).open(newline='',encoding='utf-8') as f:return list(csv.DictReader(f))
 s=json.loads((R/'usecase_summary.json').read_text());b=s['integrated'];v=read('usecase_violations_integrated.csv');meta=json.loads((R/'baseline_metadata.json').read_text());base=read('baseline_summary.csv');what=read('whatif_summary.csv');seeds=read('two_phase_seeds.csv');stress=read('conflict_test.csv');scaling=read('scaling.csv') if (R/'scaling.csv').exists() else []
@@ -153,5 +153,5 @@ matrix implementation independently solved the same mathematics and experiments.
 Tests include fixture validation, corrupted inputs, time-limit handling and random
 generator reproducibility. See README.md and verification_environment.json.
 '''
-(P/'FINDINGS.md').write_text(text)
+(P/'documents/FINDINGS.md').write_text(text)
 print('Updated FINDINGS.md from current result files.')

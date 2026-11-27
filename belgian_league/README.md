@@ -12,17 +12,17 @@ Based on Goossens and Spieksma (2009), *Interfaces* 39(2), 109-118.
 - `documents/Mathematical_Formulation.pdf`: all sets, variables, equations and explanations.
 - `documents/Results_and_Insights.pdf`: complete calendar, results, what-if analysis,
   comparison with the article, assumptions and conclusion.
-- `model.py`: required Pyomo implementation and simplified two-phase variant.
+- `scripts/model.py`: required Pyomo implementation and simplified two-phase variant.
 - `data/`: teams, priority weights and wish CSVs; all wishes are invented.
   Stale supplied random files referred to other clubs; these were regenerated
   from the eight actual team codes and their recorded seeds.
-- `results/`: independent rerun results used in the PDFs and FINDINGS.md.
+- `results/`: independent rerun results used in the PDFs and documents/FINDINGS.md.
 - `results/original_reference/`: original supplied results, retained for provenance;
   **do not mix their numbers with the current rerun**.
-- `verify_independent.py`: separate SciPy/HiGHS matrix MILP and fixture validator.
-- `reproduce_independent.py`: all independent experiments.
-- `test_verification.py`: regression tests.
-- `create_documents.py` and `document_sources/`: editable document/figure generators.
+- `scripts/verify_independent.py`: separate SciPy/HiGHS matrix MILP and fixture validator.
+- `scripts/reproduce_independent.py`: all independent experiments.
+- `tests/test_verification.py`: regression tests.
+- `scripts/create_documents.py` and `document_sources/`: editable document/figure generators.
 
 The supplied original results reported the same optimum (29 points, 18 breaks).
 Different optimal templates and solver tie choices can change a benchmark average
@@ -43,7 +43,7 @@ Activate the environment (`.venv\Scripts\activate` on Windows,
 `source .venv/bin/activate` on macOS/Linux), then:
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements/requirements.txt
 ```
 
 If you only need the independent verifier, `python -m pip install scipy==1.17.0`
@@ -52,13 +52,13 @@ is sufficient. The primary Pyomo code requires `pyomo` and `highspy`.
 ## Run the course implementation (Pyomo + HiGHS)
 
 ```bash
-python run_usecase.py
-python baseline.py
-python whatif.py
-python influence.py
-python two_phase_seeds.py --runs 50
-python conflict_test.py --sizes 20 40 60 80 120 --seeds 5
-python scaling.py --sizes 6 8 10 12 14 16 18 --seeds 2 --time-limit 60
+python scripts/run_usecase.py
+python scripts/baseline.py
+python scripts/whatif.py
+python scripts/influence.py
+python scripts/two_phase_seeds.py --runs 50
+python scripts/conflict_test.py --sizes 20 40 60 80 120 --seeds 5
+python scripts/scaling.py --sizes 6 8 10 12 14 16 18 --seeds 2 --time-limit 60
 ```
 
 These scripts overwrite relevant `results/` files. Run the complete set before
@@ -74,9 +74,9 @@ bundled HiGHS backend. This **does not constitute an execution test of Pyomo**.
 The Pyomo model was inspected against the equations, and its Python syntax checked.
 
 ```bash
-python reproduce_independent.py --part all
-python -m unittest -v test_verification.py
-python audit_results.py
+python scripts/reproduce_independent.py --part all
+PYTHONPATH=scripts python -m unittest discover -s tests -v
+python scripts/audit_results.py
 ```
 
 The individual parts are `core`, `seeds`, `stress` and `scaling`. Scaling uses
@@ -89,9 +89,9 @@ is recorded in `results/verification_environment.json`.
 To rebuild PDFs and figures after the experiments:
 
 ```bash
-python -m pip install -r requirements-docs.txt
-python create_documents.py
-python build_findings.py
+python -m pip install -r requirements/requirements-docs.txt
+python scripts/create_documents.py
+python scripts/build_findings.py
 ```
 
 ## Data and wish format
