@@ -1,0 +1,1 @@
+Python 3.13.18, Pyomo 6.10.1, highspy installed

@@ -1,0 +1,29 @@
+8 teams, 60 wish constraints (from 21 rules in the CSV)
+
+=== Integrated model ===
+status: optimal / breaks: optimal | penalty: 29 | breaks: 18 | time: 0.651 s
+violated wishes by level: {3: 1, 4: 2, 5: 1}
+  W09      L3   20.0  Club Brugge wants a home game in round 2 (club anniversary)
+  W12      L4    4.0  Gent wants a home game in round 5
+  W14      L5    1.0  FC Brussels wants a home game in round 6
+  W16      L4    4.0  Standard wants a home game on the second Liege festival weekend (round 10)
+
+Home/away patterns:
+  Club Brugge            HAHAAHA | AHAHHAH
+  Cercle Brugge          AHAHHAH | HAHAAHA
+  RSC Anderlecht         AHAHAHA | HAHAHAH
+  FC Brussels            HAHAHAH | AHAHAHA
+  Standard Liege         AHHAHAH | HAAHAHA
+  KRC Genk               HAAHAHA | AHHAHAH
+  KAA Gent               AHAHAAH | HAHAHHA
+  Sint-Truiden STVV      HAHAHHA | AHAHAAH
+
+=== Two-phase method ===
+status: optimal | penalty: 29 | breaks: 18 | time: 0.444 s
+violated wishes by level: {3: 1, 4: 2, 5: 1}
+  W09      L3   20.0  Club Brugge wants a home game in round 2 (club anniversary)
+  W12      L4    4.0  Gent wants a home game in round 5
+  W14      L5    1.0  FC Brussels wants a home game in round 6
+  W15      L4    4.0  Standard wants a home game on the first Liege festival weekend (round 3)
+
+Saved results/ (schedule, violations, summary)
