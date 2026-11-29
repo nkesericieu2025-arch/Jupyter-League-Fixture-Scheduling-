@@ -1,6 +1,6 @@
 # Scheduling the Belgian Soccer League
 
-**Optimization I project - Pablo Garma, Adam Bajer and Noa Keseric**
+**Optimization I project - Pablo Garma, Adam Bajer, Kristian Spassov and Noa Keseric**
 
 An eight-team mirrored double round-robin with 14 rounds, five types of invented
 stakeholder wishes, weighted penalties, and a second objective minimizing breaks.
