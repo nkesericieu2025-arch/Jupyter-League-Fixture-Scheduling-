@@ -1,0 +1,79 @@
+% Simple stakeholder icons drawn in TikZ (no extra packages, works on Overleaf).
+% Usage: \iconStadium{<size>}  e.g. \iconStadium{1.4cm}
+\definecolor{iconInk}{HTML}{2E6B1F}
+
+\newcommand{\iconStadium}[1]{\tikz[baseline=-0.6ex, x=#1, y=#1, sharp corners, every node/.style={}]{%
+  \draw[line width=0.07*#1, iconInk, fill=white] (0,0) ellipse (0.5 and 0.33);
+  \draw[line width=0.05*#1, iconInk, fill=iconInk!15] (-0.3,-0.17) rectangle (0.3,0.17);
+  \draw[line width=0.04*#1, iconInk] (0,-0.17) -- (0,0.17);
+  \draw[line width=0.04*#1, iconInk] (0,0) circle (0.06);}}
+
+\newcommand{\iconPolice}[1]{\tikz[baseline=-0.6ex, x=#1, y=#1, sharp corners, every node/.style={}]{%
+  \draw[line width=0.07*#1, iconInk, fill=white, line join=round]
+    (0,0.46) -- (0.38,0.32) -- (0.36,-0.05) .. controls (0.32,-0.3) .. (0,-0.46)
+    .. controls (-0.32,-0.3) .. (-0.36,-0.05) -- (-0.38,0.32) -- cycle;
+  \fill[iconInk] (90:0.2) -- (126:0.08) -- (162:0.2) -- (198:0.08) -- (234:0.2)
+    -- (270:0.08) -- (306:0.2) -- (342:0.08) -- (18:0.2) -- (54:0.08) -- cycle;}}
+
+\newcommand{\iconClub}[1]{\tikz[baseline=-0.6ex, x=#1, y=#1, sharp corners, every node/.style={}]{%
+  \draw[line width=0.07*#1, iconInk, fill=white, line join=round]
+    (-0.22,0.44) -- (-0.44,0.3) -- (-0.36,0.1) -- (-0.26,0.14) -- (-0.26,-0.44)
+    -- (0.26,-0.44) -- (0.26,0.14) -- (0.36,0.1) -- (0.44,0.3) -- (0.22,0.44)
+    .. controls (0.12,0.32) and (-0.12,0.32) .. cycle;}}
+
+\newcommand{\iconTV}[1]{\tikz[baseline=-0.6ex, x=#1, y=#1, sharp corners, every node/.style={}]{%
+  \draw[line width=0.07*#1, iconInk, fill=white, rounded corners=0.06*#1] (-0.46,-0.26) rectangle (0.46,0.34);
+  \draw[line width=0.07*#1, iconInk] (-0.14,-0.42) -- (0.14,-0.42) (0,-0.26) -- (0,-0.42);
+  \fill[iconInk] (-0.08,-0.02) -- (-0.08,0.16) -- (0.1,0.07) -- cycle;}}
+
+% Jersey with a club code, used in the problem diagram
+\newcommand{\jersey}[3]{% #1 size, #2 fill colour, #3 label
+  \tikz[baseline=-0.6ex, x=#1, y=#1, sharp corners, every node/.style={}]{%
+  \draw[line width=0.04*#1, #2!70!black, fill=#2, line join=round]
+    (-0.22,0.44) -- (-0.44,0.3) -- (-0.36,0.1) -- (-0.26,0.14) -- (-0.26,-0.44)
+    -- (0.26,-0.44) -- (0.26,0.14) -- (0.36,0.1) -- (0.44,0.3) -- (0.22,0.44)
+    .. controls (0.12,0.32) and (-0.12,0.32) .. cycle;
+  \node[text=white, font=\bfseries\small] at (0,-0.04) {#3};}}
+
+% ---------------------------------------------------------------- club kits
+% \kitgen{size}{body}{stripe colour}{number of stripes}{sleeve colour}
+\newcommand{\jerseypath}{(-0.22,0.44) -- (-0.44,0.3) -- (-0.36,0.1) -- (-0.26,0.14) -- (-0.26,-0.44)
+  -- (0.26,-0.44) -- (0.26,0.14) -- (0.36,0.1) -- (0.44,0.3) -- (0.22,0.44)
+  .. controls (0.12,0.32) and (-0.12,0.32) .. cycle}
+\newcommand{\kitgen}[5]{\tikz[baseline=-0.6ex, x=#1, y=#1, sharp corners, every node/.style={}]{%
+  \begin{scope}
+    \clip \jerseypath;
+    \fill[#2] (-0.5,-0.5) rectangle (0.5,0.5);
+    \ifnum#4>0
+      \pgfmathsetmacro{\bw}{0.52/(2*#4+1)}
+      \foreach \k in {1,...,#4} {\fill[#3] ({-0.26+(2*\k-1)*\bw},-0.5) rectangle ++(\bw,1);}
+    \fi
+    \fill[#5] (-0.5,-0.5) rectangle (-0.26,0.5);
+    \fill[#5] (0.26,-0.5) rectangle (0.5,0.5);
+  \end{scope}
+  \draw[line width=0.045*#1, black!80, line join=round] \jerseypath;}}
+\definecolor{kitBlue}{HTML}{0B4EA2}\definecolor{kitGreen}{HTML}{00843D}
+\definecolor{kitPurple}{HTML}{5B2C83}\definecolor{kitRed}{HTML}{D7141A}
+\definecolor{kitRoyal}{HTML}{1F4FA8}\definecolor{kitNavy}{HTML}{003F8A}
+\definecolor{kitYellow}{HTML}{FFD100}\definecolor{kitStvBlue}{HTML}{1F3A93}
+\newcommand{\kitCLU}[1]{\kitgen{#1}{kitBlue}{black}{2}{black}}
+\newcommand{\kitCER}[1]{\kitgen{#1}{kitGreen}{black}{2}{kitGreen}}
+\newcommand{\kitAND}[1]{\kitgen{#1}{kitPurple}{kitPurple}{0}{white}}
+\newcommand{\kitFCB}[1]{\kitgen{#1}{black}{kitRed}{2}{black}}
+\newcommand{\kitSTA}[1]{\kitgen{#1}{kitRed}{kitRed}{0}{kitRed}}
+\newcommand{\kitGNK}[1]{\kitgen{#1}{kitRoyal}{kitRoyal}{0}{white}}
+\newcommand{\kitGNT}[1]{\kitgen{#1}{white}{kitNavy}{2}{kitNavy}}
+\newcommand{\kitSTV}[1]{\kitgen{#1}{kitYellow}{kitYellow}{0}{kitStvBlue}}
+
+% ---------------------------------------------------------- home / away icons
+\newcommand{\iconHome}[1]{\tikz[baseline=-0.6ex, x=#1, y=#1, sharp corners, every node/.style={}]{%
+  \fill[black!80] (-0.46,0.02) -- (0,0.44) -- (0.46,0.02) -- (0.34,0.02) -- (0,0.32) -- (-0.34,0.02) -- cycle;
+  \fill[black!80] (-0.32,0.06) -- (0,0.34) -- (0.32,0.06) -- (0.32,-0.42) -- (0.09,-0.42) -- (0.09,-0.14)
+    -- (-0.09,-0.14) -- (-0.09,-0.42) -- (-0.32,-0.42) -- cycle;}}
+\newcommand{\iconAway}[1]{\tikz[baseline=-0.6ex, x=#1, y=#1, sharp corners, every node/.style={}, rotate=35]{%
+  \fill[black!80] (0.46,0) .. controls (0.42,0.06) .. (0.3,0.06) -- (-0.36,0.06) -- (-0.44,0.03)
+    -- (-0.44,-0.03) -- (-0.36,-0.06) -- (0.3,-0.06) .. controls (0.42,-0.06) .. cycle;
+  \fill[black!80] (0.12,0.05) -- (-0.12,0.44) -- (-0.22,0.44) -- (-0.1,0.05) -- cycle;
+  \fill[black!80] (0.12,-0.05) -- (-0.12,-0.44) -- (-0.22,-0.44) -- (-0.1,-0.05) -- cycle;
+  \fill[black!80] (-0.3,0.05) -- (-0.42,0.2) -- (-0.47,0.2) -- (-0.42,0.05) -- cycle;
+  \fill[black!80] (-0.3,-0.05) -- (-0.42,-0.2) -- (-0.47,-0.2) -- (-0.42,-0.05) -- cycle;}}

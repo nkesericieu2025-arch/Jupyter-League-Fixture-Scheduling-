@@ -1,0 +1,281 @@
+% Final poster - Optimization I & Communication Skills (IE University)
+% Compile with pdfLaTeX. Files needed: poster.tex, icons.tex, figures/benchmark.pdf, figures/wish_cost.pdf
+\documentclass[25pt, a0paper, portrait, margin=0mm, innermargin=16mm,
+               blockverticalspace=5mm, colspace=14mm, subcolspace=10mm]{tikzposter}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb, booktabs, tabularx, array, graphicx, xcolor, enumitem, qrcode}
+\usepackage[helvet]{sfmath}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\usetikzlibrary{arrows.meta, positioning, decorations.pathreplacing, calc}
+
+% ------------------------------------------------------------------ colours
+\definecolor{ieGreen}{HTML}{2E6B1F}     % section bars and headings
+\definecolor{ieLight}{HTML}{EEF3E8}     % title band
+\definecolor{ink}{HTML}{1F2A33}
+\definecolor{panel}{HTML}{F7F9F5}
+\definecolor{awayGrey}{HTML}{D5DAD3}
+% one colour per variable, used in the diagram, the formulas and the results
+\definecolor{xcol}{HTML}{1F6FB2}        % x: fixtures
+\definecolor{hcol}{HTML}{3C8D2F}        % h: home status (green = home / met)
+\definecolor{bcol}{HTML}{D97706}        % b: breaks
+\definecolor{vcol}{HTML}{C62828}        % v: wish violations (red = unmet)
+\newcommand{\X}{{\color{xcol}x}}
+\newcommand{\Hh}{{\color{hcol}h}}
+\newcommand{\B}{{\color{bcol}b}}
+\newcommand{\V}{{\color{vcol}v}}
+
+\input{icons}
+
+\definecolorstyle{IEStyle}{
+  \colorlet{colorOne}{ieGreen}\colorlet{colorTwo}{ink}\colorlet{colorThree}{panel}
+}{
+  \colorlet{backgroundcolor}{white}\colorlet{framecolor}{white}
+  \colorlet{titlefgcolor}{ieGreen}\colorlet{titlebgcolor}{ieLight}
+  \colorlet{blocktitlebgcolor}{ieGreen}\colorlet{blocktitlefgcolor}{white}
+  \colorlet{blockbodybgcolor}{panel}\colorlet{blockbodyfgcolor}{ink}
+  \colorlet{innerblocktitlebgcolor}{white}\colorlet{innerblocktitlefgcolor}{ieGreen}
+  \colorlet{innerblockbodybgcolor}{white}\colorlet{innerblockbodyfgcolor}{ink}
+  \colorlet{notefgcolor}{ink}\colorlet{notebgcolor}{white}\colorlet{noteframecolor}{ieGreen}
+}
+\usetheme{Basic}
+\usecolorstyle{IEStyle}
+\defineblockstyle{IEBlock}{
+  titlewidthscale=1, bodywidthscale=1, titleleft, titleoffsetx=0pt, titleoffsety=0pt,
+  bodyoffsetx=0mm, bodyoffsety=0mm, bodyverticalshift=0mm, roundedcorners=0, linewidth=0pt,
+  titleinnersep=8mm, bodyinnersep=11mm
+}{
+  \draw[draw=none, fill=blockbodybgcolor] (blockbody.south west) rectangle (blockbody.north east);
+  \ifBlockHasTitle
+    \draw[draw=none, fill=blocktitlebgcolor] (blocktitle.south west) rectangle (blocktitle.north east);
+  \fi
+}
+\useblockstyle{IEBlock}
+\definetitlestyle{IETitle}{
+  width=\paperwidth, roundedcorners=0, linewidth=0pt, innersep=20mm,
+  titletotopverticalspace=0mm, titlegraphictotitledistance=0pt
+}{
+  \draw[draw=none, fill=titlebgcolor] (\titleposleft,\titleposbottom) rectangle (\titleposright,\titlepostop);
+}
+\usetitlestyle{IETitle}
+\tikzposterlatexaffectionproofoff
+
+\settitle{\begin{minipage}{0.96\linewidth}\raggedright
+  {\color{ieGreen}\fontsize{96}{108}\selectfont\bfseries Scheduling the Belgian Soccer League\par}
+  \vspace{8mm}
+  {\color{ink}\fontsize{44}{52}\selectfont\bfseries Pablo Garma, Adam Bajer, Kristian Spassov and Noa Keseric\par}
+  \vspace{4mm}
+  {\color{ink}\fontsize{30}{38}\selectfont IE University, Madrid \;|\; Optimization I \& Communication Skills \;|\; November 2026\par}
+\end{minipage}}
+
+\newcommand{\sect}[1]{\fontsize{40}{48}\selectfont\bfseries\MakeUppercase{#1}}
+\newcommand{\sub}[1]{\par\vspace{5mm}{\fontsize{31}{37}\selectfont\bfseries\color{ieGreen}#1}\par\vspace{2mm}}
+\newcommand{\smallnote}[1]{{\color{ink!80}#1}}
+\setlist{leftmargin=1.1em, itemsep=2mm, topsep=2mm}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\figcap}[2]{\par\vspace{1mm}{\small\textit{Figure #1.} #2}\par}
+
+\begin{document}
+\maketitle[width=\paperwidth, linewidth=0pt, innersep=20mm]
+
+\begin{columns}
+% =================================================================== LEFT
+\column{0.53}
+
+\block{\sect{1. Introduction}}{
+  Every season the league's calendar committee decides who plays whom, and at whose stadium,
+  in every round. Four groups send conflicting wishes. Following [1], we model 8 clubs over
+  14 rounds and ask: \textbf{which calendar meets the most important wishes, and what does
+  each wish cost the others?}
+
+  \vspace{5mm}
+  \begin{tabularx}{\linewidth}{@{}*{4}{>{\centering\arraybackslash}X}@{}}
+    \iconStadium{2.4cm} & \iconPolice{2.4cm} & \iconTV{2.4cm} & \iconClub{2.4cm} \\[2mm]
+    \textbf{Stadiums} & \textbf{Police and city} & \textbf{Broadcaster} & \textbf{Clubs} \\
+    priority 1 & priority 2 & priority 3 & priority 3--5 \\
+    \textbf{15,000 pts} & \textbf{500 pts} & \textbf{20 pts} & \textbf{20 / 4 / 1 pts} \\
+  \end{tabularx}
+  \vspace{3mm}
+  {\centering \textbf{pts} = penalty points if the wish is not met; the model minimises the total.\par}
+}
+
+\block{\sect{2. Methodology}}{
+  \sub{2.1 The problem at a glance}
+  \textbf{Example:} Cercle hosts FC Brussels in round 2.
+  \begin{center}
+  \begin{tikzpicture}[x=1cm, y=1cm, font=\normalsize]
+    % --- one fixture in round 2
+    \node (cer) at (2.5,0) {\kitCER{2.8cm}};
+    \node (sta) at (17.5,0) {\iconStadium{3.8cm}};
+    \node (fcb) at (32.5,0) {\kitFCB{2.8cm}};
+    \draw[-{Latex[length=8mm,width=8mm]}, line width=4pt, xcol] (cer.east) -- (sta.west)
+      node[midway, above=2mm, font=\large] {$x_{\mathrm{CER},\mathrm{FCB},2}=1$};
+    \draw[-{Latex[length=8mm,width=8mm]}, line width=4pt, awayGrey!60!black, dashed] (fcb.west) -- (sta.east)
+      node[midway, above=2mm, text=ink] {visiting team};
+    \node[below=0mm of sta] {Round 2 at Jan Breydel};
+    \node[below=0mm of cer, text=hcol, font=\large] {$h_{\mathrm{CER},2}=1$ (home)};
+    \node[below=0mm of fcb, text=ink, font=\large] {$h_{\mathrm{FCB},2}=0$ (away)};
+    % --- Cercle's rounds 1-4
+    \node[anchor=west, font=\bfseries, align=left] at (0,-5.4) {Cercle,\\ rounds 1--4};
+    \foreach \r/\v/\fc/\tc in {1/A/awayGrey/ink, 2/H/hcol/white, 3/H/hcol/white, 4/A/awayGrey/ink} {
+      \pgfmathsetmacro{\xx}{8.6 + (\r-1)*3.9}
+      \node[draw=white, line width=2pt, fill=\fc, text=\tc, minimum width=3.6cm, minimum height=2.3cm,
+            align=center] (r\r) at (\xx,-5.4) {{\small round \r}\\[-1mm]{\bfseries\Large \v}};
+    }
+    \draw[decorate, decoration={brace, mirror, amplitude=3mm}, line width=3pt, bcol]
+      ($(r2.south west)+(0.2,-0.25)$) -- ($(r3.south east)+(-0.2,-0.25)$)
+      node[midway, below=4mm, text=bcol, font=\large] {$b_{\mathrm{CER},2}=1$ (two home games in a row)};
+    % --- one wish
+    \node[draw=hcol, line width=3pt, fill=white, rounded corners=4mm, align=left, inner sep=4mm,
+          text width=11.2cm, anchor=west] (wish) at (23.4,-5.4) {\kitCER{1.3cm}\ \textbf{Wish W10:} Cercle at
+          home in round 2\\ {\color{hcol}\textbf{met:} $v_{\mathrm{W10}}=0$}};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{2mm}
+  {\centering
+   \tikz\fill[xcol] (0,0) rectangle (0.8,0.8);\ \textbf{\X} fixture \quad
+   \tikz\fill[hcol] (0,0) rectangle (0.8,0.8);\ \textbf{\Hh} home status \quad
+   \tikz\fill[bcol] (0,0) rectangle (0.8,0.8);\ \textbf{\B} break \quad
+   \tikz\fill[vcol] (0,0) rectangle (0.8,0.8);\ \textbf{\V} wish violation\par}
+
+  \sub{2.2 Sets, data and variables}
+  Clubs $T$ ($|T|=8$), top clubs $T_{top}=\{$CLU, AND, STA, GNK$\}$, rounds $R=\{1,\dots,14\}$, first half
+  $R_1=\{1,\dots,7\}$; 60 wishes $w\in W$ with priority $\ell(w)$, weight $p_\ell$, clubs $i_w, j_w$ and round $r_w$.
+  \textbf{Variables:} $\X_{ijr}=1$ if $i$ hosts $j$ in round $r$; $\Hh_{ir}=1$ if $i$ is at home in round $r$;
+  $\B_{ir}=1$ if $i$ plays at the same venue in rounds $r$ and $r{+}1$ ($r=1,\dots,13$); $\V_w$ = violation of wish $w$.
+
+  \sub{2.3 Objective: unmet wishes first, then breaks}
+  \vspace{-6mm}
+  \[
+    z^*=\min \sum_{w\in W} p_{\ell(w)}\,{\color{vcol}v_w}, \qquad
+    \min \sum_{i\in T}\sum_{r=1}^{13} {\color{bcol}b_{ir}} \ \ \text{s.t.}\ \sum_{w\in W} p_{\ell(w)}\,{\color{vcol}v_w} \le z^*
+  \]
+
+  \sub{2.4 Hard constraints}
+  \begin{tabularx}{\linewidth}{@{}l L@{}}
+    $\sum_{j\ne i}({\color{xcol}x_{ijr}}+{\color{xcol}x_{jir}})=1$ & one match per club and round \\[1mm]
+    $\sum_{r\in R_1}({\color{xcol}x_{ijr}}+{\color{xcol}x_{jir}})=1,\ i<j$ & each pair meets once in rounds 1--7 \\[1mm]
+    ${\color{xcol}x_{i,j,r+7}}={\color{xcol}x_{jir}},\ r\in R_1$ & mirrored second half \\[1mm]
+    ${\color{hcol}h_{ir}}=\sum_{j\ne i}{\color{xcol}x_{ijr}}$ & home status follows the fixtures \\[1mm]
+    ${\color{bcol}b_{ir}}\ge {\color{hcol}h_{ir}}+{\color{hcol}h_{i,r+1}}-1,\ \ {\color{bcol}b_{ir}}\ge 1-{\color{hcol}h_{ir}}-{\color{hcol}h_{i,r+1}}$ & break if two home \\
+    ${\color{bcol}b_{ir}}\le 1+{\color{hcol}h_{ir}}-{\color{hcol}h_{i,r+1}},\ \ {\color{bcol}b_{ir}}\le 1-{\color{hcol}h_{ir}}+{\color{hcol}h_{i,r+1}}$ & or two away games \\[1mm]
+    ${\color{bcol}b_{i,1}}={\color{bcol}b_{i,13}}=0$ & no break in rounds 1--2 or 13--14 \\[1mm]
+    $1\le {\color{hcol}h_{ir}}+{\color{hcol}h_{i,r+1}}+{\color{hcol}h_{i,r+2}}\le 2,\ r\le 12$ & never three home or away in a row \\
+  \end{tabularx}
+  \vspace{2mm}
+  \smallnote{Mirroring gives ${\color{hcol}h_{i,r+7}}=1-{\color{hcol}h_{ir}}$. Rounds 7--8 are an ordinary pair,
+  counted by ${\color{bcol}b_{i,7}}$: a break there occurs exactly when ${\color{hcol}h_{i,7}}\ne {\color{hcol}h_{i,1}}$.}
+
+  \sub{2.5 Wishes: one soft constraint each}
+  \begin{tabularx}{\linewidth}{@{}c l L@{}}
+    \iconClub{1.2cm} & A\; home in round $r_w$ & ${\color{hcol}h_{i_w r_w}}\ge 1-{\color{vcol}v_w}$ \\
+    \iconStadium{1.2cm} & B\; away in round $r_w$ & ${\color{hcol}h_{i_w r_w}}\le {\color{vcol}v_w}$ \\[1mm]
+    \iconStadium{1.2cm} & C\; not both at home & ${\color{hcol}h_{i_w r_w}}+{\color{hcol}h_{j_w r_w}}\le 1+{\color{vcol}v_w}$ \\[1mm]
+    \iconPolice{1.2cm} & D\; must not meet & ${\color{xcol}x_{i_w j_w r_w}}+{\color{xcol}x_{j_w i_w r_w}}\le {\color{vcol}v_w}$ \\[1mm]
+    \iconTV{1.2cm} & E\; $\le 1$ top match & $\sum_{a<c,\ a,c\in T_{top}}({\color{xcol}x_{a c r_w}}+{\color{xcol}x_{c a r_w}})\le 1+{\color{vcol}v_w}$ \\
+  \end{tabularx}
+  \vspace{2mm}
+  \smallnote{${\color{vcol}v_w}\in\{0,1\}$ for A--D (met or not). For E, ${\color{vcol}v_w}$ is an integer: it counts
+  surplus top matches. With 4 top clubs at most two meet in a round, so here ${\color{vcol}v_w}\le 1$.}
+
+  \sub{2.6 Implementation in Pyomo}
+  Written in \textbf{Pyomo} [2] with data read from CSV files, and solved by the open-source MILP solver
+  \textbf{HiGHS} [3] via \texttt{appsi\_highs}: 1,000 binary plus 60 wish variables. Both stages are
+  \textbf{proven optimal (zero gap) in under one second}.
+}
+
+% =================================================================== RIGHT
+\column{0.47}
+\block{\sect{3. Results}}{
+  \sub{3.1 The recommended calendar}
+  \resizebox{\linewidth}{!}{\input{figures/calendar_kits}}
+  \par\vspace{4mm}
+  {\small\input{figures/calendar_legend}}
+  {\iconHome{1.1cm}\ home (opponent in bold) \qquad \iconAway{1.1cm}\ away \qquad
+   \tikz[baseline=-0.6ex]\draw[vcol, line width=3pt] (0,-0.35) rectangle (0.9,0.35);\ unmet wish}
+  \figcap{1}{Optimal calendar (penalty 29, 18 breaks): each row is one club's season, each cell its opponent.
+    Unmet wishes: \textbf{1} Club Brugge home in r.~2, \textbf{2} Gent home in r.~5, \textbf{3} FC Brussels
+    home in r.~6, \textbf{4} Standard home in r.~3.}
+
+  \sub{3.2 Two wishes, one shared stadium}
+  \textbf{Example:} both Bruges clubs want a home game in round 2, but share one stadium, so one must lose.
+  \textbf{Overall, 56 of 60 wishes are met}, including every stadium and police wish.\par
+  \vspace{4mm}
+  \begin{tikzpicture}[every node/.style={align=left, inner sep=6mm, rounded corners=4mm, line width=3pt,
+      text width=0.4\linewidth, anchor=north west}]
+    \node[draw=vcol, fill=vcol!6] (clu) at (0,0) {\kitCLU{1.4cm}\ \textbf{\large Club Brugge}\\[2mm]
+      Wants home in round 2\\[1mm]
+      {\color{vcol}\textbf{\large $\times$ unmet:} plays away}\\[1mm]
+      ${\color{hcol}h_{\mathrm{CLU},2}}=0$, \ ${\color{vcol}v_{\mathrm{W09}}}=1$\\[1mm] \textbf{penalty 20}};
+    \node[draw=hcol, fill=hcol!6] (cer) at ($(clu.north east)+(1.2,0)$) {\kitCER{1.4cm}\ \textbf{\large Cercle Brugge}\\[2mm]
+      Wants home in round 2\\[1mm]
+      {\color{hcol}\textbf{\large \checkmark\ met:} plays at home}\\[1mm]
+      ${\color{hcol}h_{\mathrm{CER},2}}=1$, \ ${\color{vcol}v_{\mathrm{W10}}}=0$\\[1mm] \textbf{penalty 0}};
+  \end{tikzpicture}
+
+  \sub{3.3 What does one extra wish cost?}
+  \textbf{Example:} granting FC Brussels a home game in round 6 adds 3 penalty points, because Anderlecht
+  then loses its higher-priority wish.
+  \begin{center}\includegraphics[width=0.74\linewidth]{wish_cost.pdf}\end{center}
+  \figcap{2}{Penalty when FC Brussels' level-5 wish (home in round 6) is made mandatory.}
+
+  \sub{3.4 Comparison with the article}
+  \begin{itemize}
+    \item \textbf{40,320} random placements of the clubs into a valid template: only \textbf{168} meet every stadium and police wish.
+    \item Those 168 average \textbf{78.9} penalty points; our optimised calendar scores \textbf{29} (63\% lower).
+    \item \textbf{Same as [1]:} optimisation clearly beats non-optimised placement.
+    \item \textbf{Different from [1]:} with 8 instead of 18 clubs, the best template placement already reaches the optimum.
+  \end{itemize}
+}
+\end{columns}
+
+\begin{columns}
+\column{0.65}
+\block{\sect{4. Conclusion}}{
+  \begin{minipage}[t]{0.28\linewidth}\vspace{0pt}\raggedright
+    \sub{Key takeaways}
+    \begin{itemize}
+      \item Every stadium and police wish is met; only 4 of 60 wishes are unmet.
+      \item Shared stadiums and police explain why wishes conflict.
+      \item Each wish has a price; priorities decide who pays.
+    \end{itemize}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.28\linewidth}\vspace{0pt}\raggedright
+    \sub{Further outlook}
+    \begin{itemize}
+      \item A negotiation tool: show a club what its wish costs others.
+      \item Scale to all 18 clubs with real data.
+      \item Other timetables: leagues, exams, hospital rosters.
+    \end{itemize}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.39\linewidth}\vspace{0pt}\raggedright
+    \sub{Limitations}
+    \begin{itemize}
+      \item \textbf{Invented wishes:} realistic but synthetic, so the results show how the model behaves, not the real 2006--07 league.
+      \item \textbf{8 of 18 clubs:} the real league is far larger, which is why [1] split the problem into phases.
+      \item \textbf{Soft physical rules:} stadium and police wishes are penalised, not forbidden; real impossibilities should be hard constraints. Ties between equal wishes are broken arbitrarily.
+    \end{itemize}
+  \end{minipage}
+  \par
+}
+\column{0.35}
+\block{\sect{5. References}}{
+  \raggedright
+  [1] Goossens, Dries, and Frits Spieksma. ``Scheduling the Belgian Soccer League.'' \textit{Interfaces},
+  vol.~39, no.~2, 2009, pp.~109--18, doi.org/10.1287/inte.1080.0402.\par\vspace{3mm}
+  [2] Bynum, Michael L., et al. \textit{Pyomo---Optimization Modeling in Python}. 3rd ed., Springer, 2021.\par\vspace{3mm}
+  [3] Huangfu, Qi, and J.~A.~Julian Hall. ``Parallelizing the Dual Revised Simplex Method.''
+  \textit{Mathematical Programming Computation}, vol.~10, no.~1, 2018, pp.~119--42.\par\vspace{6mm}
+  \begin{minipage}[c]{0.66\linewidth}
+    \textbf{\color{ieGreen}Code, data and full model}\\[1mm]
+    {\small\url{https://github.com/nkesericieu2025-arch/Jupyter-League-Fixture-Scheduling-}}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.3\linewidth}\raggedleft
+    \qrcode[height=4.2cm]{https://github.com/nkesericieu2025-arch/Jupyter-League-Fixture-Scheduling-}
+  \end{minipage}
+  \par
+}
+\end{columns}
+\end{document}
